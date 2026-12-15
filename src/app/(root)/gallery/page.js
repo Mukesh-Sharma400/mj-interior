@@ -1,9 +1,9 @@
+import { galleryPage } from "@/app/data/pages";
 import { GalleryContent } from "./GalleryContent";
 
 export const metadata = {
-  title: "Gallery",
-  description:
-    "Photos of living rooms, bedrooms, kitchens, bathrooms and offices designed and built by MJ Interior.",
+  title: galleryPage.title,
+  description: galleryPage.metaDescription,
   alternates: { canonical: "/gallery" },
 };
 

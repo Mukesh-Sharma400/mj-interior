@@ -4,8 +4,7 @@ import { SideMenu } from "./SideMenu";
 import styled from "styled-components";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { routes } from "@/app/data/site";
-import logo from "#/logo.webp";
+import { business, routes } from "@/app/data/site";
 
 export const Header = () => {
   const pathname = usePathname();
@@ -41,8 +40,13 @@ export const Header = () => {
   return (
     <>
       <DisplayWrapper $scrolled={scrolled}>
-        <Link href="/" aria-label="MJ Interior home">
-          <Logo src={logo} alt="MJ Interior" $scrolled={scrolled} priority />
+        <Link href="/" aria-label={`${business.name} home`}>
+          <Logo
+            src={business.logo}
+            alt={business.name}
+            $scrolled={scrolled}
+            priority
+          />
         </Link>
         <RoutesWrapper as="nav" aria-label="Main">
           {routes.map((route) => (

@@ -53,7 +53,7 @@ src/app/
 ├── (root)/             Pages: home, services, projects, gallery, about-us, contact-us (each page.js sets metadata; *Content.js holds the UI)
 ├── components/         Header, side menu, footer, contact form + popup, toast, tooltips
 ├── sections/           Home page sections (hero, counters, about, services, gallery, testimonials)
-├── data/               site.js (business details, navigation, services, stats), projects.js, gallery.js, testimonials.js
+├── data/               site.js (business details, navigation, services, stats), pages.js (page titles, headings and text), projects.js, gallery.js, testimonials.js
 ├── colors.js           Colour and shadow tokens (theme.colors / theme.shadows)
 ├── layout.js           Root layout and site-wide SEO metadata
 ├── sitemap.js          Generates /sitemap.xml
@@ -64,8 +64,9 @@ src/app/
 
 Content lives in **`src/app/data/`**:
 
-- `site.js`: phone, email, address, social links, navigation, the list of services and the homepage counters
-- `projects.js`: residential and commercial projects (sorted by amount automatically)
+- `site.js`: phone, email, address, social links, navigation, the list of services, the homepage counters, SEO keywords and the developer credit
+- `pages.js`: page titles, search descriptions, headings, body text and the photos beside them
+- `projects.js`: residential and commercial projects (sorted by amount automatically) and the photos used on their cards
 - `gallery.js`: gallery photos and their alt text, plus the five shown on the home page
 - `testimonials.js`: client reviews
 

@@ -1,9 +1,9 @@
+import { contactUsPage } from "@/app/data/pages";
 import { ContactUsContent } from "./ContactUsContent";
 
 export const metadata = {
-  title: "Contact Us",
-  description:
-    "Call, email or visit MJ Interior in Koparkhairne, Navi Mumbai for a personalised interior design consultation.",
+  title: contactUsPage.title,
+  description: contactUsPage.metaDescription,
   alternates: { canonical: "/contact-us" },
 };
 

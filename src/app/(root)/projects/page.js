@@ -1,9 +1,9 @@
+import { projectsPage } from "@/app/data/pages";
 import { ProjectsContent } from "./ProjectsContent";
 
 export const metadata = {
-  title: "Projects",
-  description:
-    "Residential and commercial interior projects completed by MJ Interior across Mumbai and Navi Mumbai.",
+  title: projectsPage.title,
+  description: projectsPage.metaDescription,
   alternates: { canonical: "/projects" },
 };
 

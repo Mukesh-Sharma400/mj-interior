@@ -11,7 +11,7 @@ export const colors = {
   muted: "grey", // body copy and dividers on light backgrounds
   mutedLight: "lightgrey", // body copy on dark backgrounds
   star: "#fbbc04", // testimonial rating stars
-  creditHover: "royalblue", // footer "Mukesh Sharma" link hover
+  creditHover: "royalblue", // footer developer link hover
   placeholder: "rgba(0, 0, 0, 0.5)",
   overlay: "rgba(0, 0, 0, 0.5)", // behind popups and over the hero image
   whiteTranslucent: "rgba(255, 255, 255, 0.2)",

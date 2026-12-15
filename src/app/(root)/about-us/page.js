@@ -1,9 +1,9 @@
+import { aboutUsPage } from "@/app/data/pages";
 import { AboutUsContent } from "./AboutUsContent";
 
 export const metadata = {
-  title: "About Us",
-  description:
-    "Meet Kuwar Chand Sharma and the MJ Interior team, creating interiors in Navi Mumbai since 2007.",
+  title: aboutUsPage.title,
+  description: aboutUsPage.metaDescription,
   alternates: { canonical: "/about-us" },
 };
 

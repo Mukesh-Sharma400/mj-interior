@@ -2,12 +2,11 @@
 
 import CountUp from "react-countup";
 import styled from "styled-components";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
-import { business, stats } from "@/app/data/site";
+import { stats } from "@/app/data/site";
 
 export const Counting = () => {
-  const currentYear = new Date().getFullYear();
   const [isVisible, setIsVisible] = useState(false);
   const { ref, inView } = useInView({
     threshold: 0.5,
@@ -19,48 +18,20 @@ export const Counting = () => {
     }
   }, [inView]);
 
-  const sectionData = {
-    years: currentYear - business.foundedYear,
-    ...stats,
-  };
-
   return (
     <DisplayWrapper ref={ref}>
-      <ContentWrapper>
-        <CountValue data-aos="fade-up">
-          {isVisible ? (
-            <CountUp start={0} end={sectionData.years} duration={5} />
-          ) : (
-            "0"
-          )}
-          +
-        </CountValue>
-        <Label>Years</Label>
-      </ContentWrapper>
-      <Divider aria-hidden="true" />
-      <ContentWrapper>
-        <CountValue data-aos="fade-up">
-          {isVisible ? (
-            <CountUp start={0} end={sectionData.projects} duration={5} />
-          ) : (
-            "0"
-          )}
-          +
-        </CountValue>
-        <Label>Projects</Label>
-      </ContentWrapper>
-      <Divider aria-hidden="true" />
-      <ContentWrapper>
-        <CountValue data-aos="fade-up">
-          {isVisible ? (
-            <CountUp start={0} end={sectionData.reviews} duration={5} />
-          ) : (
-            "0"
-          )}
-          +
-        </CountValue>
-        <Label>Reviews</Label>
-      </ContentWrapper>
+      {stats.map(({ value, suffix, label }, index) => (
+        <Fragment key={label}>
+          {index > 0 && <Divider aria-hidden="true" />}
+          <ContentWrapper>
+            <CountValue data-aos="fade-up">
+              {isVisible ? <CountUp start={0} end={value} duration={5} /> : "0"}
+              {suffix}
+            </CountValue>
+            <Label>{label}</Label>
+          </ContentWrapper>
+        </Fragment>
+      ))}
     </DisplayWrapper>
   );
 };
