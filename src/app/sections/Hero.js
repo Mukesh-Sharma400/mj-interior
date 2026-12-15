@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import copy from "clipboard-copy";
 import styled from "styled-components";
+import { homePage } from "@/app/data/pages";
 import { Toast, useToast } from "@/app/components/Toast";
 import { business, socialLinks } from "@/app/data/site";
 import heroBackground from "#/hero-background.webp";
@@ -18,11 +19,7 @@ export const Hero = () => {
     );
   };
 
-  const sectionData = {
-    heading: "Transforming Dreams into Real Paradise",
-    description:
-      "From Imagination to Blueprint: Where Your Vision Takes Shape. Welcome to MJ Interior, where we bring dreams to life with sophisticated style and meticulous design.",
-  };
+  const sectionData = homePage.hero;
 
   return (
     <DisplayWrapper>

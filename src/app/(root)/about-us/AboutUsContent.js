@@ -4,10 +4,8 @@ import Image from "next/image";
 import styled from "styled-components";
 import { useEffect, useState } from "react";
 import { linedBackground } from "@/app/colors";
-import { business } from "@/app/data/site";
+import { aboutUsPage } from "@/app/data/pages";
 import { BaseLayout } from "@/app/components/BaseLayout";
-import founderImage from "#/kuwar-chand-sharma.webp";
-import aboutUsImage from "#/about-us.webp";
 
 export function AboutUsContent() {
   // Start at 0 on both server and client to avoid a hydration mismatch;
@@ -25,58 +23,36 @@ export function AboutUsContent() {
     };
   }, []);
 
-  const pageHeader = {
-    heading: "About Us",
-  };
-
-  const sectionData0 = {
-    heading: business.founder,
-    description:
-      "Meet the visionary behind MJ Interior, Kuwar Chand Sharma. With a steadfast commitment to excellence, he has not only shaped the company but also laid the very foundation upon which endeavors rest. His keen eye for detail, coupled with a passion for perfection, has permeated every aspect of work, ensuring that each project undertaken by MJ Interior reflects the highest standards of quality and craftsmanship.",
-  };
-
-  const sectionData1 = {
-    smallHeading: "Our Story",
-    heading: "How We Started",
-    description:
-      "MJ Interior has been redefining interior design since its establishment in 2007. MJ Interior's journey is a testament to passion and creativity. From humble beginnings, we've redefined interior design, turning dreams into reality.",
-  };
-
-  const sectionData2 = {
-    smallHeading: "What We Want To Achieve",
-    heading: "Our Mission",
-    description:
-      "At MJ Interior, our mission is clear: to transform spaces and enrich lives. With creativity as our compass and innovation as our guide, we aim to exceed expectations, crafting environments that inspire and delight.",
-  };
+  const { founder, story, mission } = aboutUsPage;
 
   return (
     <BaseLayout>
       <Header data-aos="fade-up">
-        <Heading>{pageHeader.heading}</Heading>
+        <Heading>{aboutUsPage.heading}</Heading>
       </Header>
       <ContentWrapper>
         <BigSectionWrapper>
           <FounderImage
-            src={founderImage}
-            alt={business.founder}
+            src={founder.photo.image}
+            alt={founder.photo.alt}
             sizes="250px"
             data-aos={screenWidth > 768 ? "fade-left" : "fade-up"}
           />
           <div>
-            <SectionHeading as="h2">{sectionData0.heading}</SectionHeading>
-            <SectionDescription>{sectionData0.description}</SectionDescription>
+            <SectionHeading as="h2">{founder.heading}</SectionHeading>
+            <SectionDescription>{founder.description}</SectionDescription>
           </div>
         </BigSectionWrapper>
         <SectionWrapper className="section-first">
           <RightSide data-aos={screenWidth > 768 ? "fade-left" : "fade-right"}>
-            <SmallHeading>{sectionData1.smallHeading}</SmallHeading>
-            <SectionHeading as="h2">{sectionData1.heading}</SectionHeading>
-            <SectionDescription>{sectionData1.description}</SectionDescription>
+            <SmallHeading>{story.smallHeading}</SmallHeading>
+            <SectionHeading as="h2">{story.heading}</SectionHeading>
+            <SectionDescription>{story.description}</SectionDescription>
           </RightSide>
           <LeftSide>
             <SectionImage
-              src={aboutUsImage}
-              alt="Interior designed by MJ Interior"
+              src={story.photo.image}
+              alt={story.photo.alt}
               sizes="(max-width: 768px) 100vw, 650px"
             />
           </LeftSide>
@@ -84,15 +60,15 @@ export function AboutUsContent() {
         <SectionWrapper className="section-second">
           <LeftSide>
             <SectionImage
-              src={aboutUsImage}
-              alt="Interior designed by MJ Interior"
+              src={mission.photo.image}
+              alt={mission.photo.alt}
               sizes="(max-width: 768px) 100vw, 650px"
             />
           </LeftSide>
           <RightSide data-aos="fade-right">
-            <SmallHeading>{sectionData2.smallHeading}</SmallHeading>
-            <SectionHeading as="h2">{sectionData2.heading}</SectionHeading>
-            <SectionDescription>{sectionData2.description}</SectionDescription>
+            <SmallHeading>{mission.smallHeading}</SmallHeading>
+            <SectionHeading as="h2">{mission.heading}</SectionHeading>
+            <SectionDescription>{mission.description}</SectionDescription>
           </RightSide>
         </SectionWrapper>
       </ContentWrapper>

@@ -2,16 +2,12 @@
 
 import Image from "next/image";
 import styled from "styled-components";
+import { homePage } from "@/app/data/pages";
 import Masonry, { ResponsiveMasonry } from "react-responsive-masonry";
 import { testimonials } from "@/app/data/testimonials";
 
 export const Testimonials = () => {
-  const sectionData = {
-    smallHeading: "Testimonials",
-    heading: "What Our Clients Say About Us",
-    description:
-      "Explore firsthand the commendations of our craftsmanship. Tailoring services for every space and vision, our clients share their experiences of excellence.",
-  };
+  const sectionData = homePage.testimonials;
 
   const renderStars = (rating) => {
     const stars = [];

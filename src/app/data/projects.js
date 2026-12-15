@@ -1,7 +1,9 @@
+import { photos } from "./gallery";
+
 // Projects listed on /projects. `amountLakhs` is in lakh rupees and is used
 // both for display and for sorting (largest first).
 
-export const residentialProjects = [
+const residentialProjects = [
   { client: "Sanjay Walkar", location: "Dahisar Mori", amountLakhs: 22 },
   {
     client: "Sanjay Prajapati",
@@ -25,7 +27,7 @@ export const residentialProjects = [
   { client: "Yogesh Panchal", location: "201, Bhagyauday", amountLakhs: 14 },
 ];
 
-export const commercialProjects = [
+const commercialProjects = [
   {
     client: "Niharika Mirage",
     location: "1001-1008 Office",
@@ -41,4 +43,44 @@ export const commercialProjects = [
   { client: "Star Bazaar", location: "Bichumbe-Panvel", amountLakhs: 14 },
   { client: "Wipro", location: "Airoli", amountLakhs: 12 },
   { client: "Globe Builders", location: "Dombivali", amountLakhs: 15 },
+];
+
+// Tabs on /projects. `photos` are used on the cards in order, and start again
+// from the first if there are more projects than photos. They show MJ Interior's
+// work in general, not necessarily the project on the card.
+export const projectCategories = [
+  {
+    id: "residential",
+    label: "Residential Projects",
+    projects: residentialProjects,
+    photos: [
+      photos.bedroom,
+      photos.livingRoom,
+      photos.masterBedroom,
+      photos.modularKitchen,
+      photos.tvUnit,
+      photos.wardrobeWall,
+      photos.whiteKitchen,
+      photos.bedroomWardrobe,
+      photos.diningRoom,
+      photos.bathroomVanity,
+      photos.bedroomStudy,
+      photos.mainDoor,
+      photos.displayNiche,
+    ],
+  },
+  {
+    id: "commercial",
+    label: "Commercial Projects",
+    projects: commercialProjects,
+    photos: [
+      photos.officeWorkstations,
+      photos.conferenceRoom,
+      photos.officeCabin,
+      photos.officeCorridor,
+      photos.officeCabinets,
+      photos.falseCeiling,
+      photos.entranceLobby,
+    ],
+  },
 ];

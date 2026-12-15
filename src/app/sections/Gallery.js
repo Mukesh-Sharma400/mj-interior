@@ -3,18 +3,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import styled from "styled-components";
+import { homePage } from "@/app/data/pages";
 import { featuredGallery } from "@/app/data/gallery";
 
 // Grid area for each featured photo, in the same order as `featuredGallery`
 const gridAreas = ["Column1", "Column21", "Column22", "Column31", "Column32"];
 
 export const Gallery = () => {
-  const sectionData = {
-    smallHeading: "Gallery",
-    heading: "Take a Look at Our Recent Projects",
-    description:
-      "Explore a collection of our recent projects, each telling a unique story of creativity and craftsmanship. Immerse yourself in our visual showcase of innovation.",
-  };
+  const sectionData = homePage.gallery;
 
   return (
     <DisplayWrapper>

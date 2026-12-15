@@ -1,6 +1,7 @@
 // Single source of truth for business details, navigation, services and stats.
 // Edit values here and every page/section that uses them updates together.
 
+import logo from "#/logo.webp";
 import interiorDesignImage from "#/interior-design.webp";
 import civilWorkImage from "#/civil-work.webp";
 import tilingFlooringImage from "#/tiling-flooring.webp";
@@ -14,6 +15,7 @@ import turnkeyContractorImage from "#/turnkey-contractor.webp";
 
 export const business = {
   name: "MJ Interior",
+  logo,
   founder: "Kuwar Chand Sharma",
   foundedYear: 2007,
   phone: "+918097775115",
@@ -28,15 +30,48 @@ export const business = {
     "Established in 2007, MJ Interior has firmly established itself as a leading and esteemed provider of interior renovation services, specializing in all types of interior decoration work in Ghansoli, Navi Mumbai and more.",
 };
 
-export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   business.address,
 )}`;
 
-// Homepage counters. Update these as the business grows.
-export const stats = {
-  projects: 100,
-  reviews: 30,
+// Search engine and link preview metadata
+export const seo = {
+  keywords: [
+    "interior design",
+    "interior designer Navi Mumbai",
+    "interior renovation",
+    "modular kitchen",
+    "POP work",
+    "turnkey contractor",
+    "Koparkhairne",
+    "Ghansoli",
+    "home decor",
+  ],
+  ogImage: {
+    url: "/assets/og-image.jpg",
+    width: 1200,
+    height: 630,
+    type: "image/jpeg",
+    alt: "MJ Interior interior design",
+  },
 };
+
+// Credited in the footer and page metadata
+export const developer = {
+  name: "Mukesh Sharma",
+  url: "https://mukesh-sharma.vercel.app",
+};
+
+// Homepage counters. Update these as the business grows.
+export const stats = [
+  {
+    value: new Date().getFullYear() - business.foundedYear,
+    suffix: "+",
+    label: "Years",
+  },
+  { value: 100, suffix: "+", label: "Projects" },
+  { value: 30, suffix: "+", label: "Reviews" },
+];
 
 export const routes = [
   { path: "/", label: "Home" },
@@ -50,7 +85,8 @@ export const routes = [
 export const socialLinks = [
   {
     className: "bi bi-whatsapp",
-    href: `https://wa.me/${business.phone}`,
+    // wa.me needs the number without the leading "+"
+    href: `https://wa.me/${business.phone.replace("+", "")}`,
     label: "WhatsApp",
   },
   {
@@ -67,6 +103,27 @@ export const socialLinks = [
     className: "bi bi-threads",
     href: "https://www.threads.net/@_mjinteriors",
     label: "Threads",
+  },
+];
+
+// Phone, email and address on /contact-us, as real links so they work without
+// JavaScript
+export const contactLinks = [
+  {
+    icon: "bi bi-telephone-fill",
+    href: `tel:${business.phone}`,
+    text: business.phoneDisplay,
+  },
+  {
+    icon: "bi bi-envelope-fill",
+    href: `mailto:${business.email}`,
+    text: business.email,
+  },
+  {
+    icon: "bi bi-geo-alt-fill",
+    href: mapsUrl,
+    text: business.address,
+    external: true,
   },
 ];
 

@@ -4,42 +4,25 @@ import Image from "next/image";
 import { useState } from "react";
 import styled from "styled-components";
 import { BaseLayout } from "@/app/components/BaseLayout";
-import { commercialProjects, residentialProjects } from "@/app/data/projects";
-import residentialImage from "#/interior-design.webp";
-import commercialImage from "#/turnkey-contractor.webp";
+import { projectsPage } from "@/app/data/pages";
+import { projectCategories } from "@/app/data/projects";
 
 const byAmountDesc = (a, b) => b.amountLakhs - a.amountLakhs;
 
-const tabs = [
-  {
-    id: "residential",
-    label: "Residential Projects",
-    projects: [...residentialProjects].sort(byAmountDesc),
-    image: residentialImage,
-  },
-  {
-    id: "commercial",
-    label: "Commercial Projects",
-    projects: [...commercialProjects].sort(byAmountDesc),
-    image: commercialImage,
-  },
-];
+const tabs = projectCategories.map((category) => ({
+  ...category,
+  projects: [...category.projects].sort(byAmountDesc),
+}));
 
 export function ProjectsContent() {
   const [activeTabId, setActiveTabId] = useState(tabs[0].id);
   const activeTab = tabs.find((tab) => tab.id === activeTabId);
 
-  const pageHeader = {
-    heading: "Projects",
-    description:
-      "Explore a collection of our recent projects, each telling a unique story of creativity and craftsmanship. Immerse yourself in our visual showcase of innovation.",
-  };
-
   return (
     <BaseLayout>
       <Header data-aos="fade-up">
-        <Heading>{pageHeader.heading}</Heading>
-        <Description>{pageHeader.description}</Description>
+        <Heading>{projectsPage.heading}</Heading>
+        <Description>{projectsPage.description}</Description>
       </Header>
       <TabsWrapper role="tablist" data-aos="fade-up">
         {tabs.map((tab) => (
@@ -62,11 +45,11 @@ export function ProjectsContent() {
         id={`${activeTab.id}-panel`}
         aria-labelledby={`${activeTab.id}-tab`}
       >
-        {activeTab.projects.map((project) => (
+        {activeTab.projects.map((project, index) => (
           <ProjectCard
             key={`${activeTab.id}-${project.client}-${project.location}`}
             project={project}
-            image={activeTab.image}
+            image={activeTab.photos[index % activeTab.photos.length].image}
           />
         ))}
       </ProjectsWrapper>
@@ -90,7 +73,7 @@ function ProjectCard({ project, image }) {
         <ProjectData>{project.amountLakhs} Lakhs</ProjectData>
       </FieldContainer>
       {/* Decorative */}
-      <SlantingImage src={image} alt="" sizes="360px" />
+      <SlantingImage src={image} alt="" sizes="480px" />
     </Project>
   );
 }

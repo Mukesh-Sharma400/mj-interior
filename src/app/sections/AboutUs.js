@@ -3,27 +3,22 @@
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import styled from "styled-components";
+import { homePage } from "@/app/data/pages";
 import { ContactPopup } from "@/app/components/ContactPopup";
-import { business } from "@/app/data/site";
-import aboutUsImage from "#/about-us.webp";
 
 export const AboutUs = () => {
   const [showContactPopup, setShowContactPopup] = useState(false);
   const closeContactPopup = useCallback(() => setShowContactPopup(false), []);
 
-  const sectionData = {
-    smallHeading: "About Us",
-    heading: "The Combination of Modern & Simplicity",
-    description: business.description,
-  };
+  const sectionData = homePage.about;
 
   return (
     <>
       <DisplayWrapper>
         <LeftSide>
           <AboutUsImage
-            src={aboutUsImage}
-            alt="Interior designed by MJ Interior"
+            src={sectionData.photo.image}
+            alt={sectionData.photo.alt}
             sizes="(max-width: 768px) 100vw, 720px"
           />
         </LeftSide>

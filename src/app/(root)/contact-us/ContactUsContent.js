@@ -3,73 +3,38 @@
 import Image from "next/image";
 import styled from "styled-components";
 import { linedBackground } from "@/app/colors";
-import { business, mapsUrl } from "@/app/data/site";
+import { contactUsPage } from "@/app/data/pages";
+import { contactLinks } from "@/app/data/site";
 import { BaseLayout } from "@/app/components/BaseLayout";
 import { ContactForm } from "@/app/components/ContactForm";
-import aboutUsImage from "#/about-us.webp";
-
-// Phone, email and address, as real links so they work without JavaScript
-const contactLinks = [
-  {
-    icon: "bi bi-telephone-fill",
-    href: `tel:${business.phone}`,
-    text: business.phoneDisplay,
-  },
-  {
-    icon: "bi bi-envelope-fill",
-    href: `mailto:${business.email}`,
-    text: business.email,
-  },
-  {
-    icon: "bi bi-geo-alt-fill",
-    href: mapsUrl,
-    text: business.address,
-    external: true,
-  },
-];
 
 export function ContactUsContent() {
-  const pageHeader = {
-    heading: "Contact Us",
-    description:
-      "For personalized interior design solutions, contact our expert team. We transform spaces to reflect your style. Schedule a consultation to bring your vision to life.",
-  };
-
-  const officeSectionHeader = {
-    heading: "Come Visit Us",
-    description: "Welcome to our office",
-  };
-
-  const officeSectionData = {
-    heading: "Head Office",
-    description:
-      "Step into our main office and embark on a journey of personalized interior design solutions! Come visit us and let's reimagine your surroundings together!",
-  };
+  const { visit, office } = contactUsPage;
 
   return (
     <BaseLayout>
       <MainSection>
         <Header data-aos="fade-up">
-          <Heading>{pageHeader.heading}</Heading>
-          <Description>{pageHeader.description}</Description>
+          <Heading>{contactUsPage.heading}</Heading>
+          <Description>{contactUsPage.description}</Description>
         </Header>
         <ContactCard data-aos="fade-up" />
       </MainSection>
       <SmallHeader data-aos="fade-up">
-        <SmallHeading>{officeSectionHeader.heading}</SmallHeading>
-        <Heading as="h2">{officeSectionHeader.description}</Heading>
+        <SmallHeading>{visit.smallHeading}</SmallHeading>
+        <Heading as="h2">{visit.heading}</Heading>
       </SmallHeader>
       <VisitUsWrapper>
         <LeftSide>
-          <AboutUsImage
-            src={aboutUsImage}
-            alt="Interior designed by MJ Interior"
+          <OfficeImage
+            src={office.photo.image}
+            alt={office.photo.alt}
             sizes="(max-width: 768px) 100vw, 720px"
           />
         </LeftSide>
         <RightSide data-aos="fade-right">
-          <LightHeading as="h3">{officeSectionData.heading}</LightHeading>
-          <Description>{officeSectionData.description}</Description>
+          <LightHeading as="h3">{office.heading}</LightHeading>
+          <Description>{office.description}</Description>
           <PhoneEmailLocationWrapper>
             {contactLinks.map((link) => (
               <PhoneEmailLocationContainer
@@ -234,7 +199,7 @@ const LeftSide = styled.div`
   transition: all 0.5s ease-in-out;
 `;
 
-const AboutUsImage = styled(Image)`
+const OfficeImage = styled(Image)`
   width: 100%;
   height: 100%;
   object-fit: cover;

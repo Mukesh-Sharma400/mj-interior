@@ -2,21 +2,16 @@
 
 import Image from "next/image";
 import styled from "styled-components";
+import { servicesPage } from "@/app/data/pages";
 import { BaseLayout } from "@/app/components/BaseLayout";
 import { services } from "@/app/data/site";
 
 export function ServicesContent() {
-  const pageHeader = {
-    heading: "Services",
-    description:
-      "Dive into the realm of excellence with our tailored services, meticulously crafted for every space and vision. Discover the unparalleled quality of our offerings.",
-  };
-
   return (
     <BaseLayout>
       <Header data-aos="fade-up">
-        <Heading>{pageHeader.heading}</Heading>
-        <Description>{pageHeader.description}</Description>
+        <Heading>{servicesPage.heading}</Heading>
+        <Description>{servicesPage.description}</Description>
       </Header>
       <ServicesWrapper>
         {services.map((service) => (

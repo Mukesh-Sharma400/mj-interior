@@ -2,22 +2,17 @@
 
 import Image from "next/image";
 import styled from "styled-components";
+import { galleryPage } from "@/app/data/pages";
 import { BaseLayout } from "@/app/components/BaseLayout";
 import { gallery } from "@/app/data/gallery";
 import Masonry, { ResponsiveMasonry } from "react-responsive-masonry";
 
 export function GalleryContent() {
-  const pageHeader = {
-    heading: "Gallery",
-    description:
-      "Explore a collection of our recent projects, each telling a unique story of creativity and craftsmanship. Immerse yourself in our visual showcase of innovation.",
-  };
-
   return (
     <BaseLayout>
       <Header data-aos="fade-up">
-        <Heading>{pageHeader.heading}</Heading>
-        <Description>{pageHeader.description}</Description>
+        <Heading>{galleryPage.heading}</Heading>
+        <Description>{galleryPage.description}</Description>
       </Header>
       <GalleryWrapper>
         <ResponsiveMasonry

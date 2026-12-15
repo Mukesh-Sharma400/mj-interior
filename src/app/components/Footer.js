@@ -3,8 +3,14 @@ import Image from "next/image";
 import styled from "styled-components";
 import { usePathname } from "next/navigation";
 import { linedBackground } from "@/app/colors";
-import { business, routes, services, socialLinks } from "@/app/data/site";
-import logo from "#/logo.webp";
+import {
+  business,
+  developer,
+  routes,
+  services,
+  socialLinks,
+} from "@/app/data/site";
+import { footer } from "@/app/data/pages";
 
 export const Footer = () => {
   const pathName = usePathname();
@@ -14,7 +20,7 @@ export const Footer = () => {
     <DisplayWrapper as="footer">
       <ColumnsWrapper>
         <LogoColumn>
-          <Logo src={logo} alt="MJ Interior" />
+          <Logo src={business.logo} alt={business.name} />
           <Description>{business.footerDescription}</Description>
           <SocialLinksWrapper>
             {socialLinks.map((link, index) => (
@@ -33,7 +39,7 @@ export const Footer = () => {
           </SocialLinksWrapper>
         </LogoColumn>
         <PagesColumn>
-          <SectionHeading>Pages</SectionHeading>
+          <SectionHeading>{footer.pagesHeading}</SectionHeading>
           <PagesWrapper>
             {routes.map((page) =>
               page.path === pathName ? null : (
@@ -45,7 +51,7 @@ export const Footer = () => {
           </PagesWrapper>
         </PagesColumn>
         <ServicesColumn>
-          <SectionHeading>Services</SectionHeading>
+          <SectionHeading>{footer.servicesHeading}</SectionHeading>
           <ServicesWrapper>
             {services.map((service) => (
               <Service key={service.name}>
@@ -64,12 +70,8 @@ export const Footer = () => {
         <RightSide>
           <p>
             Designed and Developed by{" "}
-            <a
-              href="https://mukesh-sharma.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Mukesh Sharma
+            <a href={developer.url} target="_blank" rel="noopener noreferrer">
+              {developer.name}
             </a>
           </p>
         </RightSide>
