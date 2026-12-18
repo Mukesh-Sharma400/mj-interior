@@ -3,175 +3,136 @@
 import Image from "next/image";
 import styled from "styled-components";
 import { homePage } from "@/app/data/pages";
-import Masonry, { ResponsiveMasonry } from "react-responsive-masonry";
 import { testimonials } from "@/app/data/testimonials";
+import {
+  Container,
+  Eyebrow,
+  Lead,
+  Section,
+  SectionHeader,
+  SectionTitle,
+} from "@/app/components/ui";
+
+const Stars = ({ rating }) => (
+  <StarsWrapper role="img" aria-label={`${rating} out of 5 stars`}>
+    {[1, 2, 3, 4, 5].map((i) => (
+      <i
+        key={i}
+        className={i <= rating ? "bi bi-star-fill" : "bi bi-star"}
+        aria-hidden="true"
+      />
+    ))}
+  </StarsWrapper>
+);
 
 export const Testimonials = () => {
   const sectionData = homePage.testimonials;
 
-  const renderStars = (rating) => {
-    const stars = [];
-    for (let i = 1; i <= 5; i++) {
-      if (i <= rating) {
-        stars.push(<i key={i} className="bi bi-star-fill"></i>);
-      } else {
-        stars.push(<i key={i} className="bi bi-star"></i>);
-      }
-    }
-    return stars;
-  };
-
   return (
-    <DisplayWrapper>
-      <Header data-aos="fade-up">
-        <TestimonialsHeading>{sectionData.smallHeading}</TestimonialsHeading>
-        <Heading>{sectionData.heading}</Heading>
-        <Description>{sectionData.description}</Description>
-      </Header>
-      <TestimonialsWrapper>
-        <ResponsiveMasonry
-          columnsCountBreakPoints={{ 350: 1, 700: 2, 1024: 3 }}
-        >
-          <Masonry gutter="16px">
-            {testimonials.map((testimonial) => (
-              <Testimonial key={testimonial.name} data-aos="fade-up">
-                <Message>{testimonial.message}</Message>
-                <PicNameWrapper>
-                  <Image
-                    className="rounded-circle"
-                    src={testimonial.image}
-                    alt={testimonial.name}
-                    width={50}
-                    height={50}
-                  />
-                  <div>
-                    <Name>{testimonial.name}</Name>
-                    <Ratings
-                      role="img"
-                      aria-label={`${testimonial.rating} out of 5 stars`}
-                    >
-                      {renderStars(testimonial.rating)}
-                    </Ratings>
-                  </div>
-                </PicNameWrapper>
-              </Testimonial>
-            ))}
-          </Masonry>
-        </ResponsiveMasonry>
-      </TestimonialsWrapper>
-    </DisplayWrapper>
+    <Section id="testimonials">
+      <Container>
+        <SectionHeader $center data-aos="fade-up">
+          <Eyebrow>{sectionData.smallHeading}</Eyebrow>
+          <SectionTitle>{sectionData.heading}</SectionTitle>
+          <Lead>{sectionData.description}</Lead>
+        </SectionHeader>
+
+        {/* CSS columns give a masonry layout without JavaScript */}
+        <Columns>
+          {testimonials.map((testimonial) => (
+            <Card key={testimonial.name} data-aos="fade-up">
+              <Quote aria-hidden="true">&ldquo;</Quote>
+              <Stars rating={testimonial.rating} />
+              <Message>{testimonial.message}</Message>
+              <Person>
+                <Avatar>
+                  <Image src={testimonial.image} alt="" fill sizes="48px" />
+                </Avatar>
+                <span>{testimonial.name}</span>
+              </Person>
+            </Card>
+          ))}
+        </Columns>
+      </Container>
+    </Section>
   );
 };
 
-const DisplayWrapper = styled.div`
-  width: 100%;
-  padding-bottom: 50px;
-  transition: all 0.5s ease-in-out;
+const Columns = styled.div`
+  columns: 3 320px;
+  column-gap: 20px;
 `;
 
-const Header = styled.div`
-  max-width: 900px;
-  margin: 0 auto;
-  text-align: center;
-  padding: 50px 0;
+const Card = styled.figure`
+  position: relative;
+  break-inside: avoid;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  transition: all 0.5s ease-in-out;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 28px;
+  border-radius: ${({ theme }) => theme.radii.lg};
+  background: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.line};
+  transition:
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 
-  @media (max-width: 1024px) {
-    max-width: 750px;
-  }
-  @media (max-width: 850px) {
-    max-width: 90%;
-  }
-  @media (max-width: 768px) {
-    max-width: 85%;
-  }
-`;
-
-const TestimonialsHeading = styled.p`
-  font-size: 20px;
-  color: ${({ theme }) => theme.colors.text};
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  transition: all 0.5s ease-in-out;
-`;
-
-const Heading = styled.h1`
-  color: ${({ theme }) => theme.colors.text};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 30px;
-  }
-  @media (max-width: 376px) {
-    font-size: 25px;
+  &:hover {
+    border-color: transparent;
+    box-shadow: ${({ theme }) => theme.shadows.md};
   }
 `;
 
-const Description = styled.p`
-  font-size: 20px;
-  letter-spacing: 1px;
-  color: ${({ theme }) => theme.colors.muted};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-  @media (max-width: 376px) {
-    font-size: 14px;
-  }
+const Quote = styled.span`
+  position: absolute;
+  top: 8px;
+  right: 24px;
+  font-family: var(--font-display), serif;
+  font-size: 88px;
+  line-height: 1;
+  color: ${({ theme }) => theme.colors.goldSoft};
 `;
 
-const TestimonialsWrapper = styled.div`
-  width: 90%;
+const StarsWrapper = styled.span`
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin: 0px auto;
-  transition: all 0.5s ease-in-out;
-`;
-
-const Testimonial = styled.div`
-  width: 100%;
-  padding: 20px;
-  border-radius: 10px;
-  background-color: ${({ theme }) => theme.colors.white};
-  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
-  box-shadow: ${({ theme }) => theme.shadows.card};
-  transition: all 0.5s ease-in-out;
-`;
-
-const Message = styled.div`
-  font-size: 14px;
-  line-height: 20px;
-  font-style: italic;
-  letter-spacing: 1px;
-  color: ${({ theme }) => theme.colors.text};
-  transition: all 0.5s ease-in-out;
-`;
-
-const PicNameWrapper = styled.div`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-top: 20px !important;
-  transition: all 0.5s ease-in-out;
-`;
-
-const Name = styled.p`
-  font-size: 14px;
-  color: ${({ theme }) => theme.colors.text};
-  transition: all 0.5s ease-in-out;
-`;
-
-const Ratings = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  gap: 3px;
   font-size: 14px;
   color: ${({ theme }) => theme.colors.star};
-  transition: all 0.5s ease-in-out;
+`;
+
+const Message = styled.blockquote`
+  position: relative;
+  font-size: 15px;
+  line-height: 1.75;
+  color: ${({ theme }) => theme.colors.text};
+`;
+
+const Person = styled.figcaption`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid ${({ theme }) => theme.colors.line};
+
+  span {
+    font-family: var(--font-display), serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors.ink};
+  }
+`;
+
+const Avatar = styled.span`
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: ${({ theme }) => theme.colors.paperDeep};
+
+  img {
+    object-fit: cover;
+  }
 `;

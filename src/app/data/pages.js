@@ -14,20 +14,67 @@ const recentProjectsDescription =
 
 export const homePage = {
   hero: {
-    heading: "Transforming Dreams into Real Paradise",
+    eyebrow: "Design & turnkey projects · Navi Mumbai",
+    // The part in `headingAccent` is shown in gold italics
+    heading: "Transforming dreams into",
+    headingAccent: "real paradise",
     description:
-      "From Imagination to Blueprint: Where Your Vision Takes Shape. Welcome to MJ Interior, where we bring dreams to life with sophisticated style and meticulous design.",
+      "From imagination to blueprint: where your vision takes shape. Welcome to MJ Interior, where we bring dreams to life with sophisticated style and meticulous design.",
   },
   about: {
     smallHeading: "About Us",
     heading: "The Combination of Modern & Simplicity",
     description: business.description,
     photo: { image: aboutUsImage, alt: "Interior designed by MJ Interior" },
+    founderPhoto: { image: founderImage, alt: business.founder },
+    founderRole: "Founder",
+    highlights: [
+      `Creating interiors since ${business.foundedYear}`,
+      "Design and execution by one team",
+      "Homes, offices and commercial spaces",
+      "Visit our office in Koparkhairne",
+    ],
   },
   services: {
     smallHeading: "Services",
-    heading: "Our Best Services",
+    heading: "Ten crafts, one trusted team",
     description: servicesDescription,
+  },
+  // Steps of a typical project; `services` are names from site.js
+  process: {
+    smallHeading: "How We Work",
+    heading: "From first sketch to final handover",
+    description:
+      "As design and turnkey contractors we bring every trade under one roof, so your project moves smoothly from one stage to the next.",
+    steps: [
+      {
+        title: "Consultation",
+        text: "We visit your space, understand how you live or work, and talk through your budget and timeline.",
+        services: ["Interior Designing"],
+      },
+      {
+        title: "Design & estimate",
+        text: "Layouts, materials and finishes are finalised, with a clear, itemised quote before work begins.",
+        services: ["Interior Designing", "Modular Kitchen"],
+      },
+      {
+        title: "Build & craft",
+        text: "Our teams handle the groundwork, services, ceilings and woodwork in the right order.",
+        services: [
+          "Civil Work",
+          "Electrical Work",
+          "Tiling & Flooring",
+          "POP Work",
+          "Carpenter Work",
+          "Fabrication Work",
+        ],
+      },
+      {
+        title: "Finish & handover",
+        text: "Painting, final fittings and a clean-up, then a walkthrough before we hand over the keys.",
+        services: ["Painting Work", "Turnkey Contractor"],
+      },
+    ],
   },
   gallery: {
     smallHeading: "Gallery",
@@ -46,8 +93,9 @@ export const servicesPage = {
   title: "Services",
   metaDescription:
     "Interior designing, civil work, tiling & flooring, electrical, fabrication, painting, POP, carpentry, modular kitchens and turnkey contracting in Navi Mumbai.",
-  heading: "Services",
-  description: servicesDescription,
+  heading: "Our Services",
+  description:
+    "Ten specialist services that cover an interior project from start to finish. Choose one, or let us handle everything as your turnkey contractor.",
 };
 
 export const projectsPage = {
@@ -109,7 +157,15 @@ export const contactUsPage = {
   },
 };
 
+// Call-to-action panel above the footer
+export const callToAction = {
+  heading: "Let's create your personal paradise",
+  description:
+    "Tell us about your space. We'll visit, understand what you need and share a clear quote, with no obligation.",
+};
+
 export const footer = {
-  pagesHeading: "Pages",
+  pagesHeading: "Company",
   servicesHeading: "Services",
+  contactHeading: "Contact",
 };
