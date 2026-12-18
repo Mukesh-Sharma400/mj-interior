@@ -1,23 +1,23 @@
 "use client";
 
-import { Header } from "./Header";
-import { Footer } from "./Footer";
-import { Tooltips } from "./Tooltips";
 import styled from "styled-components";
+import { Header, HEADER_HEIGHT } from "./Header";
+import { Footer } from "./Footer";
 
 export function BaseLayout({ children }) {
   return (
-    <DisplayWrapper>
+    <>
       <Header />
-      <main>{children}</main>
+      <Main id="main">{children}</Main>
       <Footer />
-      <Tooltips />
-    </DisplayWrapper>
+    </>
   );
 }
 
-const DisplayWrapper = styled.div`
-  max-width: 1440px;
-  margin: 0 auto;
-  transition: all 0.5s ease-in-out;
+const Main = styled.main`
+  padding-top: ${HEADER_HEIGHT.desktop}px;
+
+  @media (max-width: 1023px) {
+    padding-top: ${HEADER_HEIGHT.mobile}px;
+  }
 `;

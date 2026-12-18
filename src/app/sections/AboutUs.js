@@ -1,177 +1,208 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useState } from "react";
 import styled from "styled-components";
 import { homePage } from "@/app/data/pages";
-import { ContactPopup } from "@/app/components/ContactPopup";
+import { business } from "@/app/data/site";
+import { useContact } from "@/app/components/ContactProvider";
+import { Counting } from "./Counting";
+import {
+  Button,
+  ButtonLink,
+  Container,
+  Eyebrow,
+  Lead,
+  Section,
+  SectionTitle,
+} from "@/app/components/ui";
 
 export const AboutUs = () => {
-  const [showContactPopup, setShowContactPopup] = useState(false);
-  const closeContactPopup = useCallback(() => setShowContactPopup(false), []);
-
+  const { openContact } = useContact();
   const sectionData = homePage.about;
 
   return (
-    <>
-      <DisplayWrapper>
-        <LeftSide>
-          <AboutUsImage
-            src={sectionData.photo.image}
-            alt={sectionData.photo.alt}
-            sizes="(max-width: 768px) 100vw, 720px"
-          />
-        </LeftSide>
-        <RightSide data-aos="fade-right">
-          <AboutUsHeading>{sectionData.smallHeading}</AboutUsHeading>
-          <Heading>{sectionData.heading}</Heading>
-          <Description>{sectionData.description}</Description>
-          <Button type="button" onClick={() => setShowContactPopup(true)}>
-            <span className="transition"></span>
-            <span className="label">Contact Now</span>
-          </Button>
-        </RightSide>
-      </DisplayWrapper>
-      {showContactPopup && <ContactPopup handleClose={closeContactPopup} />}
-    </>
+    <Section id="about">
+      <Container>
+        <Grid>
+          <Visual data-aos="fade-right">
+            <Photo>
+              <Image
+                src={sectionData.photo.image}
+                alt={sectionData.photo.alt}
+                fill
+                sizes="(max-width: 960px) 100vw, 45vw"
+              />
+            </Photo>
+            <Founder>
+              <FounderPhoto>
+                <Image
+                  src={sectionData.founderPhoto.image}
+                  alt={sectionData.founderPhoto.alt}
+                  fill
+                  sizes="72px"
+                />
+              </FounderPhoto>
+              <div>
+                <strong>{business.founder}</strong>
+                <span>
+                  {sectionData.founderRole} · Est. {business.foundedYear}
+                </span>
+              </div>
+            </Founder>
+          </Visual>
+
+          <Content>
+            <Eyebrow data-aos="fade-up">{sectionData.smallHeading}</Eyebrow>
+            <SectionTitle data-aos="fade-up">
+              {sectionData.heading}
+            </SectionTitle>
+            <Lead data-aos="fade-up">{sectionData.description}</Lead>
+            <Highlights data-aos="fade-up">
+              {sectionData.highlights.map((item) => (
+                <li key={item}>
+                  <i className="bi bi-check2" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </Highlights>
+            <div data-aos="fade-up">
+              <Counting />
+            </div>
+            <Buttons data-aos="fade-up">
+              <Button onClick={() => openContact()}>Contact Now</Button>
+              <ButtonLink href="/about-us" $variant="ghost">
+                Our story <i className="bi bi-arrow-right" aria-hidden="true" />
+              </ButtonLink>
+            </Buttons>
+          </Content>
+        </Grid>
+      </Container>
+    </Section>
   );
 };
 
-const DisplayWrapper = styled.div`
-  width: 100%;
-  height: 100vh;
-  max-height: 700px;
-  display: flex;
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
   align-items: center;
-  transition: all 0.5s ease-in-out;
+  gap: clamp(48px, 7vw, 96px);
 
-  @media (max-width: 768px) {
-    flex-direction: column;
-    height: 100%;
-    max-height: unset;
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
   }
 `;
 
-const LeftSide = styled.div`
-  width: 100%;
-  height: 100%;
+const Visual = styled.div`
+  position: relative;
+  padding-bottom: 40px;
+`;
+
+const Photo = styled.div`
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 200px 200px ${({ theme }) => theme.radii.xl}
+    ${({ theme }) => theme.radii.xl};
+  overflow: hidden;
+  box-shadow: ${({ theme }) => theme.shadows.lg};
+
+  img {
+    object-fit: cover;
+  }
+
+  @media (max-width: 960px) {
+    aspect-ratio: 1;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+`;
+
+const Founder = styled.div`
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  justify-content: center;
-  transition: all 0.5s ease-in-out;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 12px 22px 12px 12px;
+  border-radius: ${({ theme }) => theme.radii.pill};
+  background: ${({ theme }) => theme.colors.surface};
+  box-shadow: ${({ theme }) => theme.shadows.lg};
+
+  div {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+  strong {
+    font-family: var(--font-display), serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors.ink};
+  }
+  span {
+    font-size: 13px;
+    color: ${({ theme }) => theme.colors.muted};
+  }
 `;
 
-const AboutUsImage = styled(Image)`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: all 0.5s ease-in-out;
+const FounderPhoto = styled.span`
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid ${({ theme }) => theme.colors.gold};
+
+  img {
+    object-fit: cover;
+  }
 `;
 
-const RightSide = styled.div`
-  width: 100%;
-  height: 100%;
+const Content = styled.div`
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 50px;
-  transition: all 0.5s ease-in-out;
+  gap: 22px;
+`;
 
-  @media (max-width: 768px) {
-    gap: 40px;
-    height: fit-content;
+const Highlights = styled.ul`
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors.ink};
   }
-  @media (max-width: 376px) {
-    padding: 40px;
-    gap: 30px;
+  i {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 50%;
+    font-size: 13px;
+    color: ${({ theme }) => theme.colors.ink};
+    background: ${({ theme }) => theme.colors.gold};
   }
-  @media (max-width: 321px) {
-    padding: 30px;
-    gap: 25px;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
   }
 `;
 
-const AboutUsHeading = styled.p`
-  font-size: 20px;
-  color: ${({ theme }) => theme.colors.text};
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  transition: all 0.5s ease-in-out;
-`;
-
-const Heading = styled.h1`
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 30px;
-  }
-  @media (max-width: 376px) {
-    font-size: 25px;
-  }
-`;
-
-const Description = styled.p`
-  font-size: 20px;
-  letter-spacing: 1px;
-  color: ${({ theme }) => theme.colors.muted};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-  @media (max-width: 376px) {
-    font-size: 14px;
-  }
-`;
-
-const Button = styled.button`
-  width: 200px;
-  height: 60px;
-  font-size: 20px;
-  font-weight: 600;
-  color: ${({ theme }) => theme.colors.white};
-  background-color: ${({ theme }) => theme.colors.primary};
-  border-radius: 10px;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.5s ease-in-out;
-
-  .transition {
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    transition-duration: 500ms;
-    background-color: ${({ theme }) => theme.colors.dark};
-    border-radius: 9999px;
-    width: 0;
-    height: 0;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .label {
-    position: relative;
-    top: -1px;
-  }
-
-  &:hover .transition {
-    width: 14em;
-    height: 14em;
-  }
-
-  @media (max-width: 1024px) {
-    width: 170px;
-    height: 50px;
-    font-size: 18px;
-  }
-  @media (max-width: 376px) {
-    width: 150px;
-    height: 45px;
-    font-size: 16px;
-  }
-  @media (max-width: 321px) {
-    width: 130px;
-    height: 40px;
-    font-size: 14px;
-  }
+const Buttons = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 `;

@@ -1,276 +1,171 @@
 "use client";
 
 import Image from "next/image";
-import styled from "styled-components";
-import { useEffect, useState } from "react";
-import { linedBackground } from "@/app/colors";
+import styled, { css } from "styled-components";
 import { aboutUsPage } from "@/app/data/pages";
+import { business } from "@/app/data/site";
 import { BaseLayout } from "@/app/components/BaseLayout";
+import { PageHeader } from "@/app/components/PageHeader";
+import {
+  Container,
+  Eyebrow,
+  Lead,
+  Section,
+  SectionTitle,
+} from "@/app/components/ui";
+import { Counting } from "@/app/sections/Counting";
+import { Process } from "@/app/sections/Process";
+import { CallToAction } from "@/app/sections/CallToAction";
 
 export function AboutUsContent() {
-  // Start at 0 on both server and client to avoid a hydration mismatch;
-  // the real width is read after mount.
-  const [screenWidth, setScreenWidth] = useState(0);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setScreenWidth(window.innerWidth);
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
   const { founder, story, mission } = aboutUsPage;
 
   return (
     <BaseLayout>
-      <Header data-aos="fade-up">
-        <Heading>{aboutUsPage.heading}</Heading>
-      </Header>
-      <ContentWrapper>
-        <BigSectionWrapper>
-          <FounderImage
-            src={founder.photo.image}
-            alt={founder.photo.alt}
-            sizes="250px"
-            data-aos={screenWidth > 768 ? "fade-left" : "fade-up"}
-          />
-          <div>
-            <SectionHeading as="h2">{founder.heading}</SectionHeading>
-            <SectionDescription>{founder.description}</SectionDescription>
-          </div>
-        </BigSectionWrapper>
-        <SectionWrapper className="section-first">
-          <RightSide data-aos={screenWidth > 768 ? "fade-left" : "fade-right"}>
-            <SmallHeading>{story.smallHeading}</SmallHeading>
-            <SectionHeading as="h2">{story.heading}</SectionHeading>
-            <SectionDescription>{story.description}</SectionDescription>
-          </RightSide>
-          <LeftSide>
-            <SectionImage
-              src={story.photo.image}
-              alt={story.photo.alt}
-              sizes="(max-width: 768px) 100vw, 650px"
-            />
-          </LeftSide>
-        </SectionWrapper>
-        <SectionWrapper className="section-second">
-          <LeftSide>
-            <SectionImage
-              src={mission.photo.image}
-              alt={mission.photo.alt}
-              sizes="(max-width: 768px) 100vw, 650px"
-            />
-          </LeftSide>
-          <RightSide data-aos="fade-right">
-            <SmallHeading>{mission.smallHeading}</SmallHeading>
-            <SectionHeading as="h2">{mission.heading}</SectionHeading>
-            <SectionDescription>{mission.description}</SectionDescription>
-          </RightSide>
-        </SectionWrapper>
-      </ContentWrapper>
+      <PageHeader title={aboutUsPage.heading} />
+
+      <Section>
+        <Container>
+          <FounderCard data-aos="fade-up">
+            <FounderPhoto>
+              <Image
+                src={founder.photo.image}
+                alt={founder.photo.alt}
+                fill
+                sizes="(max-width: 800px) 240px, 320px"
+              />
+            </FounderPhoto>
+            <div>
+              <Eyebrow>Founder · Est. {business.foundedYear}</Eyebrow>
+              <FounderName>{founder.heading}</FounderName>
+              <Lead>{founder.description}</Lead>
+            </div>
+          </FounderCard>
+
+          <Stats data-aos="fade-up">
+            <Counting />
+          </Stats>
+
+          {[story, mission].map((block, index) => (
+            <Story key={block.heading} $reverse={index % 2 === 1}>
+              <StoryImage data-aos={index % 2 ? "fade-left" : "fade-right"}>
+                <Image
+                  src={block.photo.image}
+                  alt={block.photo.alt}
+                  fill
+                  sizes="(max-width: 900px) 100vw, 50vw"
+                />
+              </StoryImage>
+              <StoryText data-aos="fade-up">
+                <Eyebrow>{block.smallHeading}</Eyebrow>
+                <SectionTitle>{block.heading}</SectionTitle>
+                <Lead>{block.description}</Lead>
+              </StoryText>
+            </Story>
+          ))}
+        </Container>
+      </Section>
+
+      <Process />
+      <CallToAction />
     </BaseLayout>
   );
 }
 
-const Header = styled.div`
-  max-width: 900px;
-  margin: 100px auto 0;
-  text-align: center;
-  padding: 50px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    max-width: 750px;
-  }
-  @media (max-width: 850px) {
-    max-width: 90%;
-  }
-  @media (max-width: 768px) {
-    max-width: 85%;
-  }
-`;
-
-const Heading = styled.h1`
-  color: ${({ theme }) => theme.colors.text};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 30px;
-  }
-  @media (max-width: 376px) {
-    font-size: 25px;
-  }
-`;
-
-const ContentWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  transition: all 0.5s ease-in-out;
-`;
-
-const FounderImage = styled(Image)`
-  width: 250px;
-  height: 250px;
-  border-radius: 50%;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    width: 230px;
-    height: 230px;
-  }
-`;
-
-const LeftSide = styled.div`
-  width: 100%;
-  height: 100%;
-  padding: 50px;
-  display: flex;
+const FounderCard = styled.div`
+  display: grid;
+  grid-template-columns: 320px 1fr;
   align-items: center;
-  justify-content: center;
-  transition: all 0.5s ease-in-out;
+  gap: clamp(32px, 5vw, 64px);
+  padding: clamp(24px, 4vw, 48px);
+  border-radius: ${({ theme }) => theme.radii.xl};
+  background: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.line};
 
-  @media (max-width: 550px) {
-    padding: 40px 30px;
-  }
-  @media (max-width: 426px) {
-    padding: 30px 20px;
-  }
-`;
-
-const SectionImage = styled(Image)`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: all 0.5s ease-in-out;
-`;
-
-const RightSide = styled.div`
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  padding: 50px;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 768px) {
-    gap: 40px;
-    height: fit-content;
-  }
-  @media (max-width: 550px) {
-    padding: 40px 30px;
-  }
-  @media (max-width: 426px) {
-    padding: 30px 20px;
-  }
-  @media (max-width: 376px) {
-    gap: 30px;
-  }
-  @media (max-width: 321px) {
-    gap: 25px;
-  }
-`;
-
-const SmallHeading = styled.p`
-  font-size: 20px;
-  color: ${({ theme }) => theme.colors.text};
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  transition: all 0.5s ease-in-out;
-`;
-
-const SectionHeading = styled.h1`
-  font-size: 50px;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 30px;
-  }
-  @media (max-width: 376px) {
-    font-size: 25px;
-  }
-`;
-
-const SectionDescription = styled.p`
-  font-size: 20px;
-  letter-spacing: 1px;
-  color: ${({ theme }) => theme.colors.muted};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-  @media (max-width: 376px) {
-    font-size: 14px;
-  }
-`;
-
-const BigSectionWrapper = styled.div`
-  padding: 0 5%;
-  display: flex;
-  align-items: center;
-  gap: 100px;
-  margin: 0 50px 50px;
-  transition: all 0.5s ease-in-out;
-
-  ${SectionHeading} {
-    margin-bottom: 0.5rem !important;
-  }
-
-  @media (max-width: 1024px) {
-    gap: 50px;
-  }
-  @media (max-width: 768px) {
-    padding: 0 0 30px 0;
-    gap: 20px;
+  & > div:last-child {
+    display: flex;
     flex-direction: column;
+    gap: 16px;
+  }
 
-    ${SectionHeading} {
-      margin-bottom: 1rem !important;
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+
+    & > div:last-child {
+      align-items: center;
     }
-  }
-  @media (max-width: 550px) {
-    margin: 0 30px;
-  }
-  @media (max-width: 426px) {
-    margin: 0 20px;
   }
 `;
 
-const SectionWrapper = styled.div`
+const FounderPhoto = styled.div`
+  position: relative;
   width: 100%;
-  padding: 0 5%;
-  height: 500px;
-  max-height: 500px;
-  display: flex;
+  max-width: 320px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 160px 160px ${({ theme }) => theme.radii.lg}
+    ${({ theme }) => theme.radii.lg};
+  box-shadow: ${({ theme }) => theme.shadows.md};
+
+  img {
+    object-fit: cover;
+  }
+
+  @media (max-width: 800px) {
+    max-width: 240px;
+  }
+`;
+
+const FounderName = styled.h2`
+  font-size: clamp(40px, 5vw, 60px);
+`;
+
+const Stats = styled.div`
+  margin: clamp(40px, 6vw, 72px) 0 clamp(64px, 9vw, 120px);
+`;
+
+const Story = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  transition: all 0.5s ease-in-out;
+  gap: clamp(32px, 6vw, 88px);
 
-  &.section-first {
-    ${({ theme }) => linedBackground(theme.colors.brownLine, theme.colors.brown)}
-
-    ${SmallHeading} {
-      color: ${({ theme }) => theme.colors.white};
-    }
-    ${SectionHeading} {
-      color: ${({ theme }) => theme.colors.white};
-    }
+  & + & {
+    margin-top: clamp(64px, 9vw, 120px);
   }
 
-  @media (max-width: 768px) {
-    padding: 0;
-    &.section-second {
-      flex-direction: column-reverse;
+  ${({ $reverse }) =>
+    $reverse &&
+    css`
+      & > :first-child {
+        order: 2;
+      }
+    `}
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    & > :first-child {
+      order: 0;
     }
-    flex-direction: column;
-    height: 100%;
-    max-height: unset;
   }
+`;
+
+const StoryImage = styled.div`
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border-radius: ${({ theme }) => theme.radii.xl};
+  box-shadow: ${({ theme }) => theme.shadows.md};
+
+  img {
+    object-fit: cover;
+  }
+`;
+
+const StoryText = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 `;

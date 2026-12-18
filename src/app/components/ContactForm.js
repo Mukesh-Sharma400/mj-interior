@@ -1,7 +1,10 @@
-import { useId, useRef, useState } from "react";
-import styled, { css } from "styled-components";
+"use client";
+
+import { forwardRef, useId, useRef, useState } from "react";
+import styled from "styled-components";
 import emailjs from "@emailjs/browser";
 import { Toast, useToast } from "@/app/components/Toast";
+import { services } from "@/app/data/site";
 
 // Configured via environment variables (see .env.example)
 const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
@@ -21,9 +24,12 @@ const normalisePhone = (value) => {
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
 };
 
-// Contact form used by the /contact-us page and the "Contact Now" popup.
-// `compact` uses the tighter spacing of the popup.
-export const ContactForm = ({ compact = false, className, ...rest }) => {
+// Contact form used by the /contact-us page and the quote popup.
+// `defaultService` preselects a service; `onSent` runs after a successful send.
+export const ContactForm = forwardRef(function ContactForm(
+  { defaultService = "", onSent, firstFieldRef, className },
+  ref,
+) {
   const form = useRef();
   const id = useId(); // unique label/input ids if more than one form is on a page
   const [isSending, setIsSending] = useState(false);
@@ -42,6 +48,7 @@ export const ContactForm = ({ compact = false, className, ...rest }) => {
     const nameInput = formEl.elements.from_name;
     const emailInput = formEl.elements.from_email;
     const phoneInput = formEl.elements.phone_number;
+    const serviceInput = formEl.elements.service;
     const messageInput = formEl.elements.message;
 
     // Short names like "Raj" or "Om" are valid; just require a letter
@@ -63,15 +70,11 @@ export const ContactForm = ({ compact = false, className, ...rest }) => {
       return;
     }
 
-    if (messageInput.value.trim().length < 10) {
+    const message = messageInput.value.trim();
+    if (message.length < 10) {
       showToast("Please tell us a little more (at least 10 characters)");
       return;
     }
-
-    // Send cleaned-up values
-    nameInput.value = name;
-    emailInput.value = emailInput.value.trim();
-    phoneInput.value = phone;
 
     if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
       console.error(
@@ -79,6 +82,16 @@ export const ContactForm = ({ compact = false, className, ...rest }) => {
       );
       showToast("Oops something went wrong, please try again");
       return;
+    }
+
+    // Send cleaned-up values. The chosen service goes at the top of the
+    // message, so it arrives without changing the EmailJS template.
+    nameInput.value = name;
+    emailInput.value = emailInput.value.trim();
+    phoneInput.value = phone;
+    const service = serviceInput.value;
+    if (service) {
+      messageInput.value = `Service needed: ${service}\n\n${message}`;
     }
 
     setIsSending(true);
@@ -91,10 +104,13 @@ export const ContactForm = ({ compact = false, className, ...rest }) => {
       )
       .then(
         () => {
-          showToast("Message sent, Thank you for contacting!");
+          showToast("Message sent, thank you for contacting us!");
           formEl.reset();
+          onSent?.();
         },
         () => {
+          // Put the message back as the person typed it
+          messageInput.value = message;
           showToast("Oops something went wrong, please try again");
         },
       )
@@ -105,38 +121,29 @@ export const ContactForm = ({ compact = false, className, ...rest }) => {
     <>
       <Toast toast={toast} />
       <Form
-        ref={form}
+        ref={(node) => {
+          form.current = node;
+          if (typeof ref === "function") ref(node);
+          else if (ref) ref.current = node;
+        }}
         onSubmit={handleSendMessage}
-        $compact={compact}
         className={className}
-        {...rest}
       >
-        <FieldContainer>
-          <Label htmlFor={`${id}-from_name`}>Your Full Name</Label>
-          <TextBox
+        <Field>
+          <Label htmlFor={`${id}-from_name`}>Full name</Label>
+          <Input
+            ref={firstFieldRef}
             id={`${id}-from_name`}
             name="from_name"
             placeholder="John Doe"
             autoComplete="name"
             required
           />
-        </FieldContainer>
-        <EmailPhoneWrapper $compact={compact}>
-          <FieldContainer>
-            <Label htmlFor={`${id}-from_email`}>Your Email</Label>
-            <TextBox
-              id={`${id}-from_email`}
-              name="from_email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              placeholder="john.doe@gmail.com"
-              required
-            />
-          </FieldContainer>
-          <FieldContainer>
-            <Label htmlFor={`${id}-phone_number`}>Your Phone Number</Label>
-            <TextBox
+        </Field>
+        <Row>
+          <Field>
+            <Label htmlFor={`${id}-phone_number`}>Phone</Label>
+            <Input
               id={`${id}-phone_number`}
               name="phone_number"
               type="tel"
@@ -145,163 +152,167 @@ export const ContactForm = ({ compact = false, className, ...rest }) => {
               placeholder="98765 43210"
               required
             />
-          </FieldContainer>
-        </EmailPhoneWrapper>
-        <FieldContainer>
-          <Label htmlFor={`${id}-message`}>Your Message</Label>
+          </Field>
+          <Field>
+            <Label htmlFor={`${id}-from_email`}>Email</Label>
+            <Input
+              id={`${id}-from_email`}
+              name="from_email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="john.doe@gmail.com"
+              required
+            />
+          </Field>
+        </Row>
+        <Field>
+          <Label htmlFor={`${id}-service`}>Service needed</Label>
+          <SelectWrapper>
+            <Select
+              id={`${id}-service`}
+              name="service"
+              defaultValue={defaultService}
+            >
+              <option value="">Not sure yet / multiple services</option>
+              {services.map((service) => (
+                <option key={service.slug} value={service.name}>
+                  {service.name}
+                </option>
+              ))}
+            </Select>
+            <i className="bi bi-chevron-down" aria-hidden="true" />
+          </SelectWrapper>
+        </Field>
+        <Field>
+          <Label htmlFor={`${id}-message`}>Project details</Label>
           <TextArea
             id={`${id}-message`}
             name="message"
-            placeholder="Type your message here..."
+            placeholder="E.g. 2BHK interiors in Koparkhairne: kitchen, wardrobes and false ceiling"
             required
           />
-        </FieldContainer>
-        <Button type="submit" disabled={isSending} aria-busy={isSending}>
-          <span className="transition"></span>
-          <span className="label">
-            {isSending ? "Sending..." : "Send Message"}
-          </span>
-        </Button>
+        </Field>
+        <SubmitButton type="submit" disabled={isSending} aria-busy={isSending}>
+          {isSending ? "Sending..." : "Send Request"}
+          {!isSending && <i className="bi bi-arrow-right" aria-hidden="true" />}
+        </SubmitButton>
       </Form>
     </>
   );
-};
+});
 
 const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: ${(props) => (props.$compact ? "1rem" : "2rem")};
-  transition: all 0.5s ease-in-out;
+  gap: 16px;
 `;
 
-const FieldContainer = styled.div`
-  width: 100%;
+const Row = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const Field = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  transition: all 0.5s ease-in-out;
+  gap: 6px;
 `;
 
 const Label = styled.label`
-  font-size: 18px;
-  line-height: 18px;
-  font-weight: 500;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 768px) {
-    font-size: 16px;
-    line-height: 16px;
-  }
-
-  @media (max-width: 426px) {
-    font-size: 14px;
-    line-height: 14px;
-  }
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: ${({ theme }) => theme.colors.ink};
 `;
 
-const fieldStyles = css`
+const fieldStyles = ({ theme }) => `
   width: 100%;
-  font-size: 20px;
-  border-radius: 10px;
-  border: 1px solid ${({ theme }) => theme.colors.inputBorder} !important;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 768px) {
-    font-size: 18px;
-  }
-
-  @media (max-width: 426px) {
-    font-size: 16px;
-  }
+  font-size: 16px;
+  padding: 0 16px;
+  border-radius: ${theme.radii.sm};
+  border: 1.5px solid ${theme.colors.line};
+  background: ${theme.colors.paper};
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 
   &::placeholder {
-    color: ${({ theme }) => theme.colors.placeholder};
+    color: #9a9087;
   }
 
   &:focus {
-    border: 1px solid ${({ theme }) => theme.colors.inputBorderFocus} !important;
+    outline: none;
+    border-color: ${theme.colors.gold};
+    background: ${theme.colors.surface};
+    box-shadow: ${theme.shadows.focus};
   }
 `;
 
-const TextBox = styled.input`
+const Input = styled.input`
   ${fieldStyles}
   height: 50px;
-  padding: 0 1rem;
+`;
+
+const SelectWrapper = styled.div`
+  position: relative;
+
+  i {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    pointer-events: none;
+    color: ${({ theme }) => theme.colors.muted};
+  }
+`;
+
+const Select = styled.select`
+  ${fieldStyles}
+  height: 50px;
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
 `;
 
 const TextArea = styled.textarea`
   ${fieldStyles}
-  min-height: 150px;
-  padding: 0.5rem 1rem;
+  min-height: 120px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  resize: vertical;
 `;
 
-const EmailPhoneWrapper = styled.div`
-  display: flex;
+const SubmitButton = styled.button`
+  display: inline-flex;
   align-items: center;
-  gap: 2rem;
-  transition: all 0.5s ease-in-out;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 54px;
+  margin-top: 4px;
+  border-radius: ${({ theme }) => theme.radii.pill};
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: ${({ theme }) => theme.colors.onDark};
+  background: ${({ theme }) => theme.colors.ink};
+  transition: background-color 0.2s ease;
 
-  @media (max-width: ${(props) => (props.$compact ? "426px" : "600px")}) {
-    flex-direction: column;
-    gap: ${(props) => (props.$compact ? "1rem" : "2rem")};
-  }
-`;
-
-const Button = styled.button`
-  width: 200px;
-  height: 50px;
-  min-height: 50px;
-  font-size: 20px;
-  font-weight: 600;
-  color: ${({ theme }) => theme.colors.white};
-  background-color: ${({ theme }) => theme.colors.primary};
-  border-radius: 10px;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.5s ease-in-out;
-
-  .transition {
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    transition-duration: 500ms;
-    background-color: ${({ theme }) => theme.colors.dark};
-    border-radius: 9999px;
-    width: 0;
-    height: 0;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+  &:hover:not(:disabled) {
+    background: ${({ theme }) => theme.colors.inkSoft};
   }
 
-  .label {
-    position: relative;
-    top: -1px;
-  }
-
-  &:hover:not(:disabled) .transition {
-    width: 14em;
-    height: 14em;
+  i {
+    color: ${({ theme }) => theme.colors.goldBright};
   }
 
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-  }
-
-  @media (max-width: 1024px) {
-    width: 170px;
-    font-size: 18px;
-  }
-  @media (max-width: 376px) {
-    width: 150px;
-    height: 45px;
-    min-height: 45px;
-    font-size: 16px;
-  }
-  @media (max-width: 321px) {
-    width: 130px;
-    height: 40px;
-    min-height: 40px;
-    font-size: 14px;
   }
 `;

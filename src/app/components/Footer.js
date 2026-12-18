@@ -1,304 +1,260 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import styled from "styled-components";
-import { usePathname } from "next/navigation";
-import { linedBackground } from "@/app/colors";
 import {
   business,
+  contactLinks,
   developer,
   routes,
   services,
   socialLinks,
 } from "@/app/data/site";
 import { footer } from "@/app/data/pages";
+import { Container } from "./ui";
 
 export const Footer = () => {
-  const pathName = usePathname();
   const currentYear = new Date().getFullYear();
 
   return (
-    <DisplayWrapper as="footer">
-      <ColumnsWrapper>
-        <LogoColumn>
-          <Logo src={business.logo} alt={business.name} />
-          <Description>{business.footerDescription}</Description>
-          <SocialLinksWrapper>
-            {socialLinks.map((link, index) => (
-              <SocialLink
-                key={index}
-                className={link.className}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-bs-toggle="tooltip"
-                data-bs-title={link.label}
-                data-bs-custom-class="custom-tooltip"
-                aria-label={link.label}
-              ></SocialLink>
-            ))}
-          </SocialLinksWrapper>
-        </LogoColumn>
-        <PagesColumn>
-          <SectionHeading>{footer.pagesHeading}</SectionHeading>
-          <PagesWrapper>
-            {routes.map((page) =>
-              page.path === pathName ? null : (
-                <Page key={page.path} href={page.path}>
-                  {page.label}
-                </Page>
-              ),
-            )}
-          </PagesWrapper>
-        </PagesColumn>
-        <ServicesColumn>
-          <SectionHeading>{footer.servicesHeading}</SectionHeading>
-          <ServicesWrapper>
-            {services.map((service) => (
-              <Service key={service.name}>
-                <i className="bi bi-check2-circle"></i> {service.name}
-              </Service>
-            ))}
-          </ServicesWrapper>
-        </ServicesColumn>
-      </ColumnsWrapper>
-      <BottomWrapper>
-        <LeftSide>
+    <Wrapper>
+      <Container>
+        <Top>
+          <BrandColumn>
+            {/* The logo has dark lettering, so it sits on an ivory card */}
+            <Brand href="/" aria-label={`${business.name} home`}>
+              <Image src={business.logo} alt={business.name} sizes="200px" />
+            </Brand>
+            <Description>{business.footerDescription}</Description>
+            <Socials>
+              {socialLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={link.label}
+                  title={link.label}
+                >
+                  <i className={link.className} aria-hidden="true" />
+                </a>
+              ))}
+            </Socials>
+          </BrandColumn>
+
+          <Column>
+            <Heading>{footer.servicesHeading}</Heading>
+            <ServiceList>
+              {services.map((service) => (
+                <li key={service.slug}>
+                  <Link href={`/services#${service.slug}`}>{service.name}</Link>
+                </li>
+              ))}
+            </ServiceList>
+          </Column>
+
+          <Column>
+            <Heading>{footer.pagesHeading}</Heading>
+            <List>
+              {routes.map((route) => (
+                <li key={route.path}>
+                  <Link href={route.path}>{route.label}</Link>
+                </li>
+              ))}
+            </List>
+          </Column>
+
+          <Column>
+            <Heading>{footer.contactHeading}</Heading>
+            <ContactList>
+              {contactLinks.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    {...(link.external && {
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                    })}
+                  >
+                    <i className={link.icon} aria-hidden="true" />
+                    <span>{link.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ContactList>
+          </Column>
+        </Top>
+
+        <Bottom>
           <p>
-            © {currentYear} <span>{business.name}</span>. All rights reserved.
+            © {currentYear} {business.name}. All rights reserved.
           </p>
-        </LeftSide>
-        <RightSide>
           <p>
-            Designed and Developed by{" "}
-            <a href={developer.url} target="_blank" rel="noopener noreferrer">
+            Designed and developed by{" "}
+            <a href={developer.url} target="_blank" rel="noopener">
               {developer.name}
             </a>
           </p>
-        </RightSide>
-      </BottomWrapper>
-    </DisplayWrapper>
+        </Bottom>
+      </Container>
+    </Wrapper>
   );
 };
 
-const DisplayWrapper = styled.div`
-  width: 100%;
+const Wrapper = styled.footer`
+  padding-top: clamp(56px, 8vw, 96px);
+  color: ${({ theme }) => theme.colors.onDarkMuted};
+  background: ${({ theme }) => theme.colors.ink};
+  font-size: 15px;
+
+  a {
+    transition: color 0.2s ease;
+  }
+  a:hover {
+    color: ${({ theme }) => theme.colors.goldBright};
+  }
+`;
+
+const Top = styled.div`
+  display: grid;
+  grid-template-columns: 1.3fr 1.2fr 0.6fr 1.4fr;
+  gap: 48px;
+  padding-bottom: 56px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+`;
+
+const BrandColumn = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 50px;
-  padding: 50px 5%;
-  ${({ theme }) => linedBackground(theme.colors.brownLine, theme.colors.brown)}
-  transition: all 0.5s ease-in-out;
+  align-items: flex-start;
+  gap: 22px;
 `;
 
-const ColumnsWrapper = styled.div`
-  width: 100%;
-  display: flex;
-  gap: 100px;
-  transition: all 0.5s ease-in-out;
+const Brand = styled(Link)`
+  display: inline-flex;
+  padding: 12px 18px;
+  border-radius: ${({ theme }) => theme.radii.md};
+  background: ${({ theme }) => theme.colors.paper};
 
-  @media (max-width: 1024px) {
-    gap: 40px;
+  img {
+    width: auto;
+    height: 52px;
   }
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 30px;
-  }
-`;
-
-const LogoColumn = styled.div`
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 10px;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 768px) {
-    width: 85%;
-  }
-
-  @media (max-width: 426px) {
-    width: 100%;
-  }
-`;
-
-const Logo = styled(Image)`
-  width: auto;
-  height: 70px;
-  transition: all 0.5s ease-in-out;
 `;
 
 const Description = styled.p`
-  font-size: 15px;
-  color: ${({ theme }) => theme.colors.mutedLight};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 950px) {
-    font-size: 13px;
-  }
+  max-width: 42ch;
+  line-height: 1.75;
 `;
 
-const SocialLinksWrapper = styled.div`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: all 0.5s ease-in-out;
-`;
-
-const SocialLink = styled(Link)`
-  width: 35px;
-  height: 35px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: 20px;
-  border-radius: 50%;
-  color: ${({ theme }) => theme.colors.white};
-  background-color: ${({ theme }) => theme.colors.whiteTranslucent};
-  transition: all 0.5s ease-in-out;
-
-  &:hover {
-    color: ${({ theme }) => theme.colors.primary};
-    border: 1px solid ${({ theme }) => theme.colors.primary};
-  }
-`;
-
-const SectionHeading = styled.p`
-  font-size: 25px;
-  color: ${({ theme }) => theme.colors.white};
-  margin-bottom: 10px;
-  transition: all 0.5s ease-in-out;
-`;
-
-const PagesColumn = styled.div`
-  width: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 10px;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 768px) {
-    width: 35%;
-  }
-`;
-
-const PagesWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  transition: all 0.5s ease-in-out;
-`;
-
-const Page = styled(Link)`
-  position: relative;
-  width: 100%;
-  font-size: 15px;
-  display: flex;
-  gap: 5px;
-  padding: 10px 0px;
-  color: ${({ theme }) => theme.colors.mutedLight};
-  text-decoration: none;
-  transition: all 0.5s ease-in-out;
-  border-bottom: 1px solid transparent;
-
-  &:hover {
-    color: ${({ theme }) => theme.colors.primary};
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    background-color: transparent;
-    width: 0;
-    transition:
-      width 0.3s ease-in-out,
-      background-color 0.3s ease-in-out;
-  }
-
-  &:hover::before {
-    width: 100%;
-    background-color: ${({ theme }) => theme.colors.primary};
-  }
-
-  @media (max-width: 950px) {
-    font-size: 13px;
-  }
-`;
-
-const ServicesColumn = styled.div`
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 10px;
-  transition: all 0.5s ease-in-out;
-`;
-
-const ServicesWrapper = styled.div`
+const Socials = styled.div`
   display: flex;
   flex-wrap: wrap;
-  transition: all 0.5s ease-in-out;
-`;
-
-const Service = styled.div`
-  width: 50%;
-  font-size: 15px;
-  display: flex;
-  gap: 5px;
-  padding: 10px 0px;
-  color: ${({ theme }) => theme.colors.mutedLight};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 950px) {
-    font-size: 13px;
-  }
-`;
-
-const BottomWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: ${({ theme }) => theme.colors.white};
-  font-size: 15px;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 768px) {
-    font-size: 13px;
-  }
-
-  @media (max-width: 600px) {
-    flex-direction: column;
-    gap: 10px;
-    text-align: center;
-  }
-`;
-
-const LeftSide = styled.div`
-  transition: all 0.5s ease-in-out;
-
-  span {
-    font-weight: 600;
-  }
-`;
-
-const RightSide = styled.div`
-  transition: all 0.5s ease-in-out;
+  gap: 10px;
 
   a {
-    color: ${({ theme }) => theme.colors.white};
-    text-decoration: none;
-    transition: all 0.5s ease-in-out;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 17px;
+    color: ${({ theme }) => theme.colors.onDark};
+    border: 1px solid ${({ theme }) => theme.colors.lineDark};
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+  a:hover {
+    color: ${({ theme }) => theme.colors.ink};
+    background: ${({ theme }) => theme.colors.gold};
+    border-color: ${({ theme }) => theme.colors.gold};
+  }
+`;
 
-    font-weight: 600;
-    &:hover {
-      cursor: pointer;
-      color: ${({ theme }) => theme.colors.creditHover};
-    }
+const Column = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+`;
+
+const Heading = styled.h3`
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.colors.goldBright};
+`;
+
+const List = styled.ul`
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
+
+const ServiceList = styled(List)`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+
+  @media (max-width: 380px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const ContactList = styled(List)`
+  gap: 16px;
+
+  a {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    line-height: 1.5;
+    color: ${({ theme }) => theme.colors.onDark};
+    overflow-wrap: anywhere;
+  }
+
+  i {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: ${({ theme }) => theme.colors.goldBright};
+    background: rgba(201, 168, 76, 0.12);
+  }
+
+  span {
+    padding-top: 6px;
+  }
+`;
+
+const Bottom = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 0 32px;
+  border-top: 1px solid ${({ theme }) => theme.colors.lineDark};
+  font-size: 14px;
+
+  a {
+    font-weight: 700;
+    color: ${({ theme }) => theme.colors.onDark};
   }
 `;

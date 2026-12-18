@@ -2,95 +2,60 @@
 
 import CountUp from "react-countup";
 import styled from "styled-components";
-import { Fragment, useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { stats } from "@/app/data/site";
 
+// Animated counters (years, projects, reviews), counted up once when they
+// scroll into view.
 export const Counting = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const { ref, inView } = useInView({
-    threshold: 0.5,
-  });
-
-  useEffect(() => {
-    if (inView) {
-      setIsVisible(true);
-    }
-  }, [inView]);
+  const { ref, inView } = useInView({ threshold: 0.4, triggerOnce: true });
 
   return (
-    <DisplayWrapper ref={ref}>
-      {stats.map(({ value, suffix, label }, index) => (
-        <Fragment key={label}>
-          {index > 0 && <Divider aria-hidden="true" />}
-          <ContentWrapper>
-            <CountValue data-aos="fade-up">
-              {isVisible ? <CountUp start={0} end={value} duration={5} /> : "0"}
-              {suffix}
-            </CountValue>
-            <Label>{label}</Label>
-          </ContentWrapper>
-        </Fragment>
+    <Grid ref={ref}>
+      {stats.map(({ value, suffix, label }) => (
+        <Stat key={label}>
+          <Value>
+            {inView ? <CountUp start={0} end={value} duration={2.5} /> : 0}
+            {suffix}
+          </Value>
+          <Label>{label}</Label>
+        </Stat>
       ))}
-    </DisplayWrapper>
+    </Grid>
   );
 };
 
-const DisplayWrapper = styled.div`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  padding: 50px 0;
-  background-color: ${({ theme }) => theme.colors.white};
-  transition: all 0.5s ease-in-out;
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(${stats.length}, 1fr);
+  border-top: 1px solid ${({ theme }) => theme.colors.line};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.line};
 `;
 
-const Divider = styled.div`
-  width: 2px;
-  height: 100px;
-  background-color: ${({ theme }) => theme.colors.muted};
-  transition: all 0.5s ease-in-out;
-`;
-
-const ContentWrapper = styled.div`
-  width: 130px;
+const Stat = styled.div`
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  transition: all 0.5s ease-in-out;
+  gap: 4px;
+  padding: 20px 0;
+
+  & + & {
+    padding-left: clamp(16px, 3vw, 32px);
+    border-left: 1px solid ${({ theme }) => theme.colors.line};
+  }
 `;
 
-const CountValue = styled.p`
-  font-size: 40px;
-  color: ${({ theme }) => theme.colors.text};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 426px) {
-    font-size: 30px;
-  }
-  @media (max-width: 376px) {
-    font-size: 27px;
-  }
-  @media (max-width: 321px) {
-    font-size: 25px;
-  }
+const Value = styled.p`
+  font-family: var(--font-display), serif;
+  font-size: clamp(40px, 5vw, 60px);
+  line-height: 1;
+  color: ${({ theme }) => theme.colors.ink};
+  font-variant-numeric: tabular-nums;
 `;
 
 const Label = styled.p`
-  font-size: 20px;
-  color: ${({ theme }) => theme.colors.muted};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 426px) {
-    font-size: 18px;
-  }
-  @media (max-width: 376px) {
-    font-size: 16px;
-  }
-  @media (max-width: 321px) {
-    font-size: 15px;
-  }
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.colors.goldDeep};
 `;

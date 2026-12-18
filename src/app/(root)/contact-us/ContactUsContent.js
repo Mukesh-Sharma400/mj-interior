@@ -2,287 +2,245 @@
 
 import Image from "next/image";
 import styled from "styled-components";
-import { linedBackground } from "@/app/colors";
 import { contactUsPage } from "@/app/data/pages";
-import { contactLinks } from "@/app/data/site";
+import { contactLinks, socialLinks } from "@/app/data/site";
 import { BaseLayout } from "@/app/components/BaseLayout";
+import { PageHeader } from "@/app/components/PageHeader";
 import { ContactForm } from "@/app/components/ContactForm";
+import {
+  Container,
+  Eyebrow,
+  Lead,
+  Section,
+  SectionTitle,
+} from "@/app/components/ui";
+
+const contactLabels = ["Call us", "Email us", "Visit us"];
 
 export function ContactUsContent() {
   const { visit, office } = contactUsPage;
 
   return (
     <BaseLayout>
-      <MainSection>
-        <Header data-aos="fade-up">
-          <Heading>{contactUsPage.heading}</Heading>
-          <Description>{contactUsPage.description}</Description>
-        </Header>
-        <ContactCard data-aos="fade-up" />
-      </MainSection>
-      <SmallHeader data-aos="fade-up">
-        <SmallHeading>{visit.smallHeading}</SmallHeading>
-        <Heading as="h2">{visit.heading}</Heading>
-      </SmallHeader>
-      <VisitUsWrapper>
-        <LeftSide>
-          <OfficeImage
-            src={office.photo.image}
-            alt={office.photo.alt}
-            sizes="(max-width: 768px) 100vw, 720px"
-          />
-        </LeftSide>
-        <RightSide data-aos="fade-right">
-          <LightHeading as="h3">{office.heading}</LightHeading>
-          <Description>{office.description}</Description>
-          <PhoneEmailLocationWrapper>
-            {contactLinks.map((link) => (
-              <PhoneEmailLocationContainer
-                key={link.href}
-                href={link.href}
-                {...(link.external && {
-                  target: "_blank",
-                  rel: "noopener noreferrer",
-                })}
-              >
-                <IconWrapper>
-                  <i className={link.icon} aria-hidden="true"></i>
-                </IconWrapper>
-                <IconText>{link.text}</IconText>
-              </PhoneEmailLocationContainer>
-            ))}
-          </PhoneEmailLocationWrapper>
-        </RightSide>
-      </VisitUsWrapper>
+      <PageHeader
+        title={contactUsPage.heading}
+        description={contactUsPage.description}
+      />
+
+      <Section>
+        <Container>
+          <Grid>
+            <FormCard data-aos="fade-up">
+              <h2>Get a free quote</h2>
+              <p>Share a few details and we&apos;ll get back to you shortly.</p>
+              <ContactForm />
+            </FormCard>
+
+            <Info>
+              <Eyebrow data-aos="fade-up">{visit.smallHeading}</Eyebrow>
+              <SectionTitle data-aos="fade-up">{visit.heading}</SectionTitle>
+              <Lead data-aos="fade-up">{office.description}</Lead>
+
+              <ContactList data-aos="fade-up">
+                {contactLinks.map((link, index) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      {...(link.external && {
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                      })}
+                    >
+                      <i className={link.icon} aria-hidden="true" />
+                      <span>
+                        <small>{contactLabels[index]}</small>
+                        {link.text}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ContactList>
+
+              <Socials data-aos="fade-up">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <i className={link.className} aria-hidden="true" />
+                    {link.label}
+                  </a>
+                ))}
+              </Socials>
+            </Info>
+          </Grid>
+
+          <Office data-aos="fade-up">
+            <Image
+              src={office.photo.image}
+              alt={office.photo.alt}
+              fill
+              sizes="(max-width: 1280px) 100vw, 1200px"
+            />
+            <OfficeLabel>
+              <i className="bi bi-building" aria-hidden="true" />
+              {office.heading}
+            </OfficeLabel>
+          </Office>
+        </Container>
+      </Section>
     </BaseLayout>
   );
 }
 
-const Header = styled.div`
-  max-width: 900px;
-  margin: 0 auto;
-  text-align: center;
-  padding: 150px 0 50px;
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: start;
+  gap: clamp(40px, 6vw, 80px);
+
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const FormCard = styled.div`
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: ${({ theme }) => theme.radii.xl};
+  background: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.line};
+  border-top: 3px solid ${({ theme }) => theme.colors.gold};
+  box-shadow: ${({ theme }) => theme.shadows.md};
+
+  h2 {
+    font-size: clamp(34px, 4vw, 44px);
+  }
+  & > p {
+    margin: 8px 0 24px;
+    color: ${({ theme }) => theme.colors.muted};
+  }
+`;
+
+const Info = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    max-width: 750px;
-  }
-  @media (max-width: 850px) {
-    max-width: 90%;
-  }
-  @media (max-width: 768px) {
-    max-width: 85%;
-  }
 `;
 
-const SmallHeader = styled.div`
-  max-width: 900px;
-  margin: 50px auto 0;
-  text-align: center;
-  padding: 50px 0;
+const ContactList = styled.ul`
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  transition: all 0.5s ease-in-out;
+  gap: 12px;
+  margin-top: 8px;
 
-  @media (max-width: 1024px) {
-    max-width: 750px;
+  a {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px;
+    border-radius: ${({ theme }) => theme.radii.lg};
+    background: ${({ theme }) => theme.colors.surface};
+    border: 1px solid ${({ theme }) => theme.colors.line};
+    transition: border-color 0.2s ease;
   }
-  @media (max-width: 768px) {
-    max-width: 85%;
+  a:hover {
+    border-color: ${({ theme }) => theme.colors.gold};
   }
-`;
 
-const Heading = styled.h1`
-  color: ${({ theme }) => theme.colors.text};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 30px;
+  i {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 18px;
+    color: ${({ theme }) => theme.colors.goldDeep};
+    background: ${({ theme }) => theme.colors.goldSoft};
   }
-  @media (max-width: 376px) {
-    font-size: 25px;
-  }
-`;
 
-const SmallHeading = styled.p`
-  font-size: 20px;
-  color: ${({ theme }) => theme.colors.text};
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  transition: all 0.5s ease-in-out;
-`;
-
-const LightHeading = styled.h1`
-  color: ${({ theme }) => theme.colors.text};
-  font-weight: 400;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 30px;
-  }
-  @media (max-width: 376px) {
-    font-size: 25px;
-  }
-`;
-
-const Description = styled.p`
-  font-size: 20px;
-  letter-spacing: 1px;
-  color: ${({ theme }) => theme.colors.muted};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-  @media (max-width: 376px) {
-    font-size: 14px;
-  }
-`;
-
-// Card around the shared contact form
-const ContactCard = styled(ContactForm)`
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 5rem;
-  border-radius: 10px;
-  background-color: ${({ theme }) => theme.colors.white};
-  border: 1px solid ${({ theme }) => theme.colors.cardBorder};
-  box-shadow: ${({ theme }) => theme.shadows.card};
-
-  @media (max-width: 950px) {
-    max-width: 90%;
-  }
-  @media (max-width: 768px) {
-    padding: 4rem;
-  }
-  @media (max-width: 700px) {
-    padding: 2rem;
-  }
-  @media (max-width: 376px) {
-    padding: 1.5rem;
-  }
-  @media (max-width: 321px) {
-    padding: 1rem;
-  }
-`;
-
-const MainSection = styled.div`
-  ${({ theme }) => linedBackground(theme.colors.gridLine, theme.colors.white)}
-`;
-
-const VisitUsWrapper = styled.div`
-  width: 100%;
-  height: 100vh;
-  max-height: 700px;
-  display: flex;
-  align-items: center;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 768px) {
+  span {
+    display: flex;
     flex-direction: column;
-    height: 100%;
-    max-height: unset;
+    gap: 2px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: ${({ theme }) => theme.colors.ink};
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: ${({ theme }) => theme.colors.muted};
   }
 `;
 
-const LeftSide = styled.div`
-  width: 100%;
-  height: 100%;
+const Socials = styled.div`
   display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.5s ease-in-out;
-`;
+  flex-wrap: wrap;
+  gap: 8px;
 
-const OfficeImage = styled(Image)`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: all 0.5s ease-in-out;
-`;
-
-const RightSide = styled.div`
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 50px;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 768px) {
-    gap: 40px;
-    height: fit-content;
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: ${({ theme }) => theme.radii.pill};
+    font-size: 14px;
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors.ink};
+    border: 1px solid ${({ theme }) => theme.colors.line};
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
   }
-  @media (max-width: 376px) {
-    padding: 40px;
-    gap: 30px;
+  a:hover {
+    background: ${({ theme }) => theme.colors.goldSoft};
+    border-color: ${({ theme }) => theme.colors.gold};
   }
-  @media (max-width: 321px) {
-    padding: 30px;
-    gap: 25px;
+  i {
+    color: ${({ theme }) => theme.colors.goldDeep};
   }
 `;
 
-const PhoneEmailLocationWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: all 0.5s ease-in-out;
-`;
-
-const IconWrapper = styled.div`
-  font-size: 30px;
-  color: ${({ theme }) => theme.colors.primary};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 25px;
-  }
-  @media (max-width: 768px) {
-    font-size: 20px;
-  }
-`;
-
-const IconText = styled.p`
-  margin: 0;
-  font-size: 18px;
-  color: ${({ theme }) => theme.colors.text};
-  word-break: break-all;
-  display: -webkit-box;
+const Office = styled.figure`
+  position: relative;
+  margin-top: clamp(56px, 8vw, 96px);
+  aspect-ratio: 21 / 9;
   overflow: hidden;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  transition: all 0.5s ease-in-out;
+  border-radius: ${({ theme }) => theme.radii.xl};
 
-  @media (max-width: 1024px) {
-    font-size: 17px;
+  img {
+    object-fit: cover;
   }
-  @media (max-width: 768px) {
-    font-size: 16px;
+
+  @media (max-width: 640px) {
+    aspect-ratio: 4 / 3;
+    border-radius: ${({ theme }) => theme.radii.lg};
   }
 `;
 
-const PhoneEmailLocationContainer = styled.a`
-  text-decoration: none;
-  display: flex;
+const OfficeLabel = styled.figcaption`
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  display: inline-flex;
   align-items: center;
-  gap: 15px;
-  cursor: pointer;
-  transition: all 0.5s ease-in-out;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: ${({ theme }) => theme.radii.pill};
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.ink};
+  background: rgba(250, 247, 241, 0.94);
 
-  &:hover {
-    ${IconWrapper} {
-      color: ${({ theme }) => theme.colors.dark};
-    }
-
-    ${IconText} {
-      color: ${({ theme }) => theme.colors.dark};
-    }
+  i {
+    color: ${({ theme }) => theme.colors.goldDeep};
   }
 `;

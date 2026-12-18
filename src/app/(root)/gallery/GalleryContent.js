@@ -3,109 +3,92 @@
 import Image from "next/image";
 import styled from "styled-components";
 import { galleryPage } from "@/app/data/pages";
-import { BaseLayout } from "@/app/components/BaseLayout";
 import { gallery } from "@/app/data/gallery";
-import Masonry, { ResponsiveMasonry } from "react-responsive-masonry";
+import { BaseLayout } from "@/app/components/BaseLayout";
+import { PageHeader } from "@/app/components/PageHeader";
+import { Container, Section } from "@/app/components/ui";
+import { CallToAction } from "@/app/sections/CallToAction";
 
 export function GalleryContent() {
   return (
     <BaseLayout>
-      <Header data-aos="fade-up">
-        <Heading>{galleryPage.heading}</Heading>
-        <Description>{galleryPage.description}</Description>
-      </Header>
-      <GalleryWrapper>
-        <ResponsiveMasonry
-          columnsCountBreakPoints={{ 350: 1, 700: 2, 1024: 3 }}
-        >
-          <Masonry gutter="16px">
-            {gallery.map((photo, index) => (
-              <ImageWrapper key={index}>
-                <StyledImage
+      <PageHeader
+        title={galleryPage.heading}
+        description={galleryPage.description}
+      />
+
+      <Section>
+        <Container>
+          {/* CSS columns give a masonry layout without JavaScript */}
+          <Columns>
+            {gallery.map((photo) => (
+              <Tile key={photo.alt} data-aos="fade-up">
+                <Image
                   src={photo.image}
                   alt={photo.alt}
-                  sizes="(max-width: 700px) 90vw, (max-width: 1024px) 45vw, 30vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   placeholder="blur"
-                  data-aos="fade-up"
                 />
-              </ImageWrapper>
+                <figcaption>{photo.alt}</figcaption>
+              </Tile>
             ))}
-          </Masonry>
-        </ResponsiveMasonry>
-      </GalleryWrapper>
+          </Columns>
+        </Container>
+      </Section>
+
+      <CallToAction />
     </BaseLayout>
   );
 }
 
-const Header = styled.div`
-  max-width: 900px;
-  margin: 100px auto 0;
-  text-align: center;
-  padding: 50px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    max-width: 750px;
-  }
-  @media (max-width: 850px) {
-    max-width: 90%;
-  }
-  @media (max-width: 768px) {
-    max-width: 85%;
-  }
+const Columns = styled.div`
+  columns: 3 300px;
+  column-gap: 16px;
 `;
 
-const Heading = styled.h1`
-  color: ${({ theme }) => theme.colors.text};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 30px;
-  }
-  @media (max-width: 376px) {
-    font-size: 25px;
-  }
-`;
-
-const Description = styled.p`
-  font-size: 20px;
-  letter-spacing: 1px;
-  color: ${({ theme }) => theme.colors.muted};
-  transition: all 0.5s ease-in-out;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-  @media (max-width: 376px) {
-    font-size: 14px;
-  }
-`;
-
-const GalleryWrapper = styled.div`
-  width: 90%;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin: 0px auto 50px;
-  transition: all 0.5s ease-in-out;
-`;
-
-const ImageWrapper = styled.div`
-  width: 100%;
+const Tile = styled.figure`
+  position: relative;
+  break-inside: avoid;
+  margin-bottom: 16px;
   overflow: hidden;
-  transition: all 0.5s ease-in-out;
-`;
+  border-radius: ${({ theme }) => theme.radii.lg};
+  background: ${({ theme }) => theme.colors.paperDeep};
 
-const StyledImage = styled(Image)`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: all 0.5s ease-in-out;
+  img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
 
-  &:hover {
-    transform: scale(1.1) !important;
+  figcaption {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    padding: 8px 12px;
+    border-radius: ${({ theme }) => theme.radii.sm};
+    font-size: 13px;
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors.ink};
+    background: rgba(250, 247, 241, 0.94);
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  &:hover img {
+    transform: scale(1.04);
+  }
+  &:hover figcaption {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (hover: none) {
+    figcaption {
+      display: none;
+    }
   }
 `;
